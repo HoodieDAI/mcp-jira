@@ -1,0 +1,31 @@
+[project]
+# 项目名 —— ZCode 配置里的命令名会对应这个
+name = "jira-reader-mcp"
+version = "0.1.0"
+description = "一个用于学习 MCP 的只读 Jira ticket 读取服务"
+requires-python = ">=3.10"
+
+# 运行时依赖:只装真正需要的两个
+# - mcp: 官方 Model Context Protocol Python SDK(用里面的 FastMCP 高级 API)
+#   版本锁定 <2 是因为 v2 目前还是 alpha,稳定版走 1.x
+# - httpx: 现代 HTTP 客户端,官方 quickstart 同款,支持异步
+dependencies = [
+    "mcp>=1.27,<2",
+    "httpx>=0.27",
+]
+
+# 控制台入口点:让 `uv run jira-reader-mcp` 能直接启动 server
+# 格式:"命令名" = "模块:函数名"
+# 下面这行让 uv/pip 生成一个叫 jira-reader-mcp 的可执行脚本,它调用 jira_reader.server 模块里的 main 函数
+[project.scripts]
+jira-reader-mcp = "jira_reader.server:main"
+
+# 构建系统声明:告诉 uv/pip 用 hatchling 把这个项目打包成可安装的包
+# src layout(代码在 src/ 下)是现代 Python 项目的标准布局,能避免导入歧义
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# 告诉 hatchling:源码在 src/ 目录下,包名叫 jira_reader
+[tool.hatch.build.targets.wheel]
+packages = ["src/jira_reader"]
